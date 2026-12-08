@@ -1,0 +1,122 @@
+{
+  "name": "picpdf",
+  "productName": "阅图",
+  "version": "1.4.0",
+  "description": "阅图 · View Image —— 图片浏览、合并 PDF 与批量压缩工具，支持 macOS 与 Windows",
+  "author": "JohnJHZhang",
+  "license": "MIT",
+  "private": true,
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack:mac": "electron-builder --mac --dir",
+    "dist:mac": "electron-builder --mac",
+    "pack:win": "electron-builder --win --dir",
+    "dist:win": "electron-builder --win",
+    "dist:all": "electron-builder --mac --win"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "ag-psd": "^34.2.3",
+    "gifenc": "^1.0.3",
+    "image-size": "^2.3.0",
+    "libheif-js": "^1.19.8",
+    "pdf-lib": "^1.17.1",
+    "utif": "^3.1.0",
+    "utif2": "^4.1.0"
+  },
+  "build": {
+    "appId": "com.johnjhzhang.picpdf",
+    "productName": "阅图",
+    "copyright": "©️JohnJHZhang",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "!**/*.md"
+    ],
+    "asar": true,
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.icns",
+      "darkModeSupport": false,
+      "minimumSystemVersion": "11.0"
+    },
+    "dmg": {
+      "title": "阅图 View Image ${version}",
+      "contents": [
+        {
+          "x": 140,
+          "y": 200,
+          "type": "file"
+        },
+        {
+          "x": 400,
+          "y": 200,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "ViewImage-${version}-win-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "阅图 View Image",
+      "installerLanguages": [
+        "zh_CN"
+      ],
+      "language": "2052"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Graphics"
+    },
+    "artifactName": "ViewImage-${version}-${os}-${arch}.${ext}"
+  }
+}

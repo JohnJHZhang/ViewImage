@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>阅图 · View Image</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- ==================== 侧边栏 ==================== -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-text">
+          <div class="brand-name">阅图</div>
+          <div class="brand-sub">View Image</div>
+        </div>
+      </div>
+
+      <div class="divider side-divider"></div>
+
+      <div class="section-label">功能菜单</div>
+      <nav class="nav-list">
+        <button class="nav-item" data-page="viewer">
+          <span class="nav-icon" data-icon="eye" data-icon-size="15"></span>
+          <span class="nav-text">
+            <span class="nav-title">图片浏览</span>
+            <span class="nav-sub">旋转缩放 · 幻灯片</span>
+          </span>
+          <span class="nav-dot" data-dot="viewer" style="display:none"></span>
+        </button>
+        <button class="nav-item" data-page="craft">
+          <span class="nav-icon" data-icon="craft" data-icon-size="15"></span>
+          <span class="nav-text">
+            <span class="nav-title">图片制作</span>
+            <span class="nav-sub">GIF · 拼接 · 合成</span>
+          </span>
+          <span class="nav-dot" data-dot="craft" style="display:none"></span>
+        </button>
+        <button class="nav-item active" data-page="merge">
+          <span class="nav-icon" data-icon="merge" data-icon-size="15"></span>
+          <span class="nav-text">
+            <span class="nav-title">图片合并 PDF</span>
+            <span class="nav-sub">按文件名排序合成</span>
+          </span>
+          <span class="nav-dot" data-dot="merge"></span>
+        </button>
+        <button class="nav-item" data-page="compress">
+          <span class="nav-icon" data-icon="compress" data-icon-size="15"></span>
+          <span class="nav-text">
+            <span class="nav-title">图片压缩</span>
+            <span class="nav-sub">批量瘦身</span>
+          </span>
+          <span class="nav-dot" data-dot="compress" style="display:none"></span>
+        </button>
+        <button class="nav-item" data-page="batch">
+          <span class="nav-icon" data-icon="batch" data-icon-size="15"></span>
+          <span class="nav-text">
+            <span class="nav-title">批量处理</span>
+            <span class="nav-sub">转格式 · 重命名 · 证件照</span>
+          </span>
+          <span class="nav-dot" data-dot="batch" style="display:none"></span>
+        </button>
+      </nav>
+
+      <div class="divider side-divider" style="margin-top:14px"></div>
+
+      <div class="section-label">任务概览</div>
+      <div class="summary" id="sideSummary"></div>
+
+      <div class="sidebar-spacer"></div>
+
+      <div id="sideToast"></div>
+
+      <footer class="side-footer">
+        <div class="author-row">
+          <span class="author-avatar" data-icon="user" data-icon-size="11"></span>
+          <span class="author-name">©️JohnJHZhang</span>
+        </div>
+        <div class="version" id="versionLabel">Version 1.4.0</div>
+      </footer>
+    </aside>
+
+    <!-- ==================== 主区域 ==================== -->
+    <main class="main">
+      <!-- ==================== 图片制作 ==================== -->
+      <section class="page" id="pageCraft">
+        <header class="page-head">
+          <div>
+            <div class="page-title">图片制作</div>
+            <div class="page-sub" id="craftSubtitle">选择制作方式，导入图片即可生成</div>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn" id="craftAddBtn"><span data-icon="plus" data-icon-size="13"></span>添加图片</button>
+          <button class="btn-accent" id="craftExportBtn"><span data-icon="download" data-icon-size="13"></span>导出</button>
+        </header>
+
+        <!-- 制作方式选择 -->
+        <div class="craft-tabs" id="craftTabs">
+          <button class="craft-tab active" data-craft="stitch">
+            <span data-icon="stitch" data-icon-size="18"></span>
+            <span class="ct1">图片拼接</span>
+            <span class="ct2">横向 / 纵向无缝拼接</span>
+          </button>
+          <button class="craft-tab" data-craft="grid">
+            <span data-icon="layout" data-icon-size="18"></span>
+            <span class="ct1">多图合成</span>
+            <span class="ct2">网格布局自由组合</span>
+          </button>
+          <button class="craft-tab" data-craft="gif">
+            <span data-icon="gif" data-icon-size="18"></span>
+            <span class="ct1">GIF 制作</span>
+            <span class="ct2">多帧合成动图</span>
+          </button>
+          <button class="craft-tab" data-craft="photo">
+            <span data-icon="photo-stack" data-icon-size="18"></span>
+            <span class="ct1">照片拼版</span>
+            <span class="ct2">冲印排版与留白</span>
+          </button>
+        </div>
+
+        <div class="craft-body">
+          <!-- 素材列表 -->
+          <section class="card craft-sources">
+            <div class="card-head">
+              <span class="card-title">素材</span>
+              <span class="badge-count" id="craftCount">0</span>
+              <div class="spacer"></div>
+              <button class="btn" id="craftAddBtn2"><span data-icon="plus" data-icon-size="12"></span>添加</button>
+            </div>
+            <div class="divider"></div>
+            <div class="craft-list" id="craftList"></div>
+          </section>
+
+          <!-- 画布预览 -->
+          <section class="card craft-preview">
+            <div class="card-head">
+              <span class="card-title">效果预览</span>
+              <span class="badge-count" id="craftSizeLabel">—</span>
+              <div class="spacer"></div>
+              <button class="btn" id="craftRefresh"><span data-icon="rotate" data-icon-size="12"></span>刷新</button>
+            </div>
+            <div class="divider"></div>
+            <div class="craft-canvas-wrap">
+              <canvas id="craftCanvas"></canvas>
+            </div>
+            <div class="foot-note">
+              <span id="craftHint">导入手动调整顺序，导出按当前顺序合成</span>
+              <span class="right" id="craftOutInfo"></span>
+            </div>
+          </section>
+
+          <!-- 参数面板 -->
+          <aside class="settings craft-settings">
+            <div class="settings-head">
+              <span data-icon="sliders" data-icon-size="13"></span>
+              <span class="ttl">制作设置</span>
+              <button class="settings-reset" id="craftReset">重置</button>
+            </div>
+            <div class="divider"></div>
+            <div class="settings-scroll" id="craftSettings"></div>
+            <div class="settings-foot">
+              <button class="btn-accent full" id="craftExportBtn2">
+                <span data-icon="download" data-icon-size="13"></span><span>导出成品</span>
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page active" id="pageMerge">
+        <header class="page-head">
+          <div>
+            <div class="page-title">图片合并 PDF</div>
+            <div class="page-sub">按文件名排序 · 一图一页 · 实时预览与导出</div>
+          </div>
+          <div class="spacer"></div>
+          <div class="status-line" id="mergeLastExport" style="display:none"></div>
+          <button class="btn" id="mergeAddBtn"><span data-icon="plus" data-icon-size="13"></span>添加图片</button>
+          <button class="btn-accent" id="mergeExportBtn"><span data-icon="download" data-icon-size="13"></span>导出 PDF</button>
+        </header>
+
+        <div class="stat-row" id="mergeStats"></div>
+
+        <div class="merge-body">
+          <!-- 队列 -->
+          <section class="card">
+            <div class="card-head">
+              <span class="card-title">图片队列</span>
+              <span class="badge-count" id="mergeCount">0</span>
+              <div class="spacer"></div>
+              <button class="mini-select" id="mergeSortBtn">
+                <span id="mergeSortLabel">名称升序</span><span data-icon="chevron-down" data-icon-size="10"></span>
+              </button>
+              <button class="btn" id="mergeSelectToggle"><span data-icon="check-square" data-icon-size="13"></span>批量</button>
+              <button class="btn" id="mergeAddBtn2"><span data-icon="plus" data-icon-size="13"></span>添加</button>
+            </div>
+            <div class="divider"></div>
+
+            <!-- 批量操作条（勾选模式下显示） -->
+            <div class="bulk-bar" id="mergeBulkBar">
+              <label class="bulk-check">
+                <input type="checkbox" id="mergeSelectAll" />
+                <span class="cbox"></span>
+                <span id="mergeSelectAllLabel">全选</span>
+              </label>
+              <span class="bulk-count" id="mergeSelCount">已选 0 张</span>
+              <div class="spacer"></div>
+              <button class="btn danger" id="mergeDeleteSelected" disabled>
+                <span data-icon="trash"></span>删除选中
+              </button>
+              <button class="btn" id="mergeCancelSelect">完成</button>
+            </div>
+
+            <div id="mergeListWrap" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+            <div class="foot-note">
+              <span data-icon="hand" data-icon-size="11"></span>
+              <span id="mergeFootText">尚未导入图片</span>
+            </div>
+          </section>
+
+          <!-- 预览 -->
+          <section class="card">
+            <div class="card-head">
+              <span class="card-title">合并预览</span>
+              <span class="badge-count" id="mergePages">0 页</span>
+              <div class="spacer"></div>
+              <button class="btn" id="mergeOpenBtn"><span data-icon="external" data-icon-size="13"></span>在预览中打开</button>
+            </div>
+            <div class="divider"></div>
+            <div class="preview-wrap">
+              <div id="previewArea" style="flex:1;display:flex;min-height:0"></div>
+              <div class="busy-pill" id="previewBusy" style="display:none">
+                <span class="spinner"></span><span id="previewBusyText">渲染中</span>
+              </div>
+            </div>
+            <div class="foot-note">
+              <span id="mergePreviewFoot">自适应图片 · 边距 16 pt · 压缩 86%</span>
+              <span class="right" id="mergeOutSize">—</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- 参数栏 -->
+        <div class="options-bar">
+          <div class="opt-group">
+            <span class="opt-label">页面尺寸</span>
+            <div class="segmented" id="pageSizeSeg">
+              <button data-size="fit" class="active">自适应图片</button>
+              <button data-size="a4">A4</button>
+              <button data-size="letter">Letter</button>
+            </div>
+          </div>
+          <div class="opt-sep"></div>
+          <div class="opt-group">
+            <span class="opt-label">边距</span>
+            <input type="range" id="marginRange" min="0" max="48" step="2" value="16" style="width:92px" />
+            <span class="opt-label" id="marginVal" style="width:34px;font-weight:500;color:var(--ink-3)">16 pt</span>
+          </div>
+          <div class="opt-sep"></div>
+          <div class="opt-group">
+            <span class="opt-label">压缩输出</span>
+            <div class="switch on" id="pdfCompressSwitch"></div>
+          </div>
+          <div class="opt-group" id="qualityGroup">
+            <span class="opt-label">质量</span>
+            <input type="range" id="qualityRange" min="40" max="100" step="1" value="86" style="width:82px" />
+            <span class="opt-label" id="qualityVal" style="width:30px;font-weight:500;color:var(--ink-3)">86%</span>
+          </div>
+          <div class="spacer"></div>
+          <div class="status-line" id="mergeStatus">
+            <span data-icon="seal" data-icon-size="12"></span><span>等待添加图片</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 图片浏览 ==================== -->
+      <section class="page" id="pageViewer">
+        <header class="page-head">
+          <div>
+            <div class="page-title">图片浏览</div>
+            <div class="page-sub" id="viewerSubtitle">旋转 · 缩放 · 幻灯片播放</div>
+          </div>
+          <div class="spacer"></div>
+
+          <div class="opt-group">
+            <span class="opt-label">排序</span>
+            <button class="mini-select" id="viewerSortBtn">
+              <span id="viewerSortLabel">名称 ↑</span><span data-icon="chevron-down" data-icon-size="10"></span>
+            </button>
+          </div>
+
+          <div class="segmented" id="viewerModeSeg">
+            <button data-mode="strip" class="active" title="缩略图条"><span data-icon="list" data-icon-size="12"></span></button>
+            <button data-mode="grid" title="网格"><span data-icon="grid" data-icon-size="12"></span></button>
+            <button data-mode="list" title="列表"><span data-icon="list" data-icon-size="12"></span></button>
+          </div>
+
+          <button class="btn" id="viewerEditToggle"><span data-icon="edit" data-icon-size="13"></span>编辑</button>
+          <button class="btn" id="viewerDetailToggle"><span data-icon="info" data-icon-size="13"></span>详情</button>
+          <button class="btn" id="viewerAddBtn"><span data-icon="plus" data-icon-size="13"></span>添加图片</button>
+          <button class="btn" id="viewerSlideshowBtn"><span data-icon="play" data-icon-size="13"></span>幻灯片</button>
+        </header>
+
+        <div class="viewer-body">
+          <!-- 缩略图区：三种模式共用容器 -->
+          <aside class="thumbs-panel" id="thumbsPanel">
+            <div class="thumbs-head">
+              <span class="card-title" style="font-size:11.5px">图片</span>
+              <span class="badge-count" id="viewerCount">0</span>
+              <div class="spacer"></div>
+              <button class="thumbs-clear" id="viewerClear" title="清空"><span data-icon="trash" data-icon-size="12"></span></button>
+            </div>
+            <div class="thumbs-scroll mode-strip" id="viewerThumbs"></div>
+            <div class="thumbs-foot" id="thumbsFoot"></div>
+          </aside>
+
+          <!-- 主视图 -->
+          <section class="card viewer-main">
+            <div class="card-head">
+              <span class="card-title" id="viewerName">未选择图片</span>
+              <span class="badge-count" id="viewerIndex" style="display:none">1 / 1</span>
+              <div class="spacer"></div>
+              <button class="btn icon-only" id="viewerRotateBtn" title="旋转 90°"><span data-icon="rotate" data-icon-size="13"></span></button>
+              <button class="btn icon-only" id="viewerFlipBtn" title="水平翻转"><span data-icon="flip-h" data-icon-size="13"></span></button>
+              <button class="btn icon-only" id="viewerEnhanceBtn" title="清晰度增强"><span data-icon="sharpen" data-icon-size="13"></span></button>
+              <button class="btn icon-only" id="viewerResetBtn" title="重置视图"><span data-icon="reset" data-icon-size="13"></span></button>
+            </div>
+            <div class="divider"></div>
+
+            <div class="stage" id="viewerStage">
+              <div class="stage-empty" id="viewerEmpty">
+                <span data-icon="image" data-icon-size="34"></span>
+                <div class="t1">还没有图片</div>
+                <div class="t2">点击「添加图片」或把图片拖进来</div>
+              </div>
+              <img id="viewerImage" class="stage-image" alt="" style="display:none" />
+              <div class="stage-hint" id="viewerHint">滚轮缩放 · 拖动平移 · 双击切换适应/原始</div>
+            </div>
+
+            <div class="viewer-bar">
+              <div class="opt-group">
+                <button class="btn icon-only" id="viewerPrev" title="上一张 (←)"><span data-icon="chevron-left" data-icon-size="13"></span></button>
+                <button class="btn icon-only" id="viewerNext" title="下一张 (→)"><span data-icon="chevron-right" data-icon-size="13"></span></button>
+                <span class="zoom-label" id="viewerZoom">100%</span>
+              </div>
+              <div class="opt-sep"></div>
+              <div class="opt-group">
+                <button class="btn icon-only" id="viewerZoomOut" title="缩小 (−)"><span data-icon="zoom-out" data-icon-size="13"></span></button>
+                <button class="btn icon-only" id="viewerZoomIn" title="放大 (+)"><span data-icon="zoom-in" data-icon-size="13"></span></button>
+                <button class="btn" id="viewerFit" title="适应窗口 (0)">适应窗口</button>
+                <button class="btn" id="viewerActual" title="原始大小 (1)">原始大小</button>
+              </div>
+              <div class="spacer"></div>
+              <span class="viewer-meta" id="viewerMeta"></span>
+            </div>
+          </section>
+
+          <!-- 右侧详情面板 -->
+          <aside class="detail-panel" id="detailPanel">
+            <div class="detail-head">
+              <span class="card-title" style="font-size:11.5px">图片详情</span>
+              <div class="spacer"></div>
+              <button class="thumbs-clear" id="detailClose" title="关闭"><span data-icon="x-mark" data-icon-size="11"></span></button>
+            </div>
+            <div class="detail-scroll" id="detailBody"></div>
+          </aside>
+        </div>
+
+        <!-- 编辑操作条（编辑模式下显示） -->
+        <div class="edit-bar" id="editBar">
+          <span class="bulk-check">
+            <input type="checkbox" id="viewerSelectAll" />
+            <span class="cbox"></span>
+            <span>全选</span>
+          </span>
+          <span class="bulk-count" id="viewerSelCount">已选 0 张</span>
+          <div class="opt-sep"></div>
+          <button class="btn" id="editRotateL"><span data-icon="rotate-ccw" data-icon-size="12"></span>左转</button>
+          <button class="btn" id="editRotateR"><span data-icon="rotate" data-icon-size="12"></span>右转</button>
+          <button class="btn" id="editFlipH"><span data-icon="flip-h" data-icon-size="12"></span>水平翻转</button>
+          <button class="btn" id="editFlipV"><span data-icon="flip-v" data-icon-size="12"></span>垂直翻转</button>
+          <div class="spacer"></div>
+          <button class="btn danger" id="editDelete" disabled><span data-icon="trash" data-icon-size="12"></span>删除选中</button>
+          <button class="btn" id="editDone">完成</button>
+        </div>
+
+      </section>
+
+      <!-- ==================== 批量处理 ==================== -->
+      <section class="page" id="pageBatch">
+        <header class="page-head">
+          <div>
+            <div class="page-title">批量处理</div>
+            <div class="page-sub" id="batchSubtitle">格式互转 · 批量重命名 · 证件照裁剪</div>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn" id="batchAddBtn"><span data-icon="plus" data-icon-size="13"></span>添加图片</button>
+          <button class="btn-accent" id="batchRunBtn"><span data-icon="play" data-icon-size="13"></span>开始处理</button>
+        </header>
+
+        <div class="craft-tabs" id="batchTabs">
+          <button class="batch-tab active" data-batch="convert">
+            <span data-icon="arrow-right-left" data-icon-size="18"></span>
+            <span class="ct1">格式转换</span>
+            <span class="ct2">一键互转 JPG/PNG/WebP/AVIF</span>
+          </button>
+          <button class="batch-tab" data-batch="rename">
+            <span data-icon="file-type" data-icon-size="18"></span>
+            <span class="ct1">批量重命名</span>
+            <span class="ct2">规则命名 + 实时预览</span>
+          </button>
+          <button class="batch-tab" data-batch="idphoto">
+            <span data-icon="idcard" data-icon-size="18"></span>
+            <span class="ct1">证件照尺寸</span>
+            <span class="ct2">一寸/二寸/签证等标准模板</span>
+          </button>
+        </div>
+
+        <div class="craft-body">
+          <section class="card craft-sources">
+            <div class="card-head">
+              <span class="card-title">待处理</span>
+              <span class="badge-count" id="batchCount">0</span>
+              <div class="spacer"></div>
+              <button class="btn" id="batchClear"><span data-icon="trash" data-icon-size="12"></span>清空</button>
+            </div>
+            <div class="divider"></div>
+            <div class="craft-list" id="batchList"></div>
+          </section>
+
+          <section class="card craft-preview">
+            <div class="card-head">
+              <span class="card-title" id="batchPreviewTitle">转换预览</span>
+              <span class="badge-count" id="batchPreviewTag">—</span>
+              <div class="spacer"></div>
+            </div>
+            <div class="divider"></div>
+            <div class="batch-preview" id="batchPreview"></div>
+            <div class="foot-note">
+              <span id="batchHint">选择左侧图片查看处理效果</span>
+              <span class="right" id="batchOutInfo"></span>
+            </div>
+          </section>
+
+          <aside class="settings craft-settings">
+            <div class="settings-head">
+              <span data-icon="sliders" data-icon-size="13"></span>
+              <span class="ttl" id="batchSettingsTitle">转换设置</span>
+            </div>
+            <div class="divider"></div>
+            <div class="settings-scroll" id="batchSettings"></div>
+            <div class="settings-foot">
+              <button class="btn-accent full" id="batchRunBtn2">
+                <span data-icon="play" data-icon-size="13"></span><span>开始处理</span>
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page" id="pageCompress">
+        <header class="page-head">
+          <div>
+            <div class="page-title">图片压缩</div>
+            <div class="page-sub">批量导入 JPG / PNG / GIF / SVG 等图片，按强度或目标体积压缩后导出</div>
+          </div>
+          <div class="spacer"></div>
+          <div class="status-line" id="compressExportStatus" style="display:none"></div>
+          <button class="btn" id="compressAddBtn"><span data-icon="plus" data-icon-size="13"></span>添加图片</button>
+          <button class="btn-accent" id="compressExportBtn"><span data-icon="download" data-icon-size="13"></span>导出全部</button>
+        </header>
+
+        <div class="stat-row" id="compressStats"></div>
+
+        <div class="compress-body">
+          <section class="card">
+            <div class="card-head">
+              <span class="card-title">压缩队列</span>
+              <span class="badge-count" id="compressCount">0</span>
+              <div class="spacer"></div>
+              <div class="status-line" id="estimateStatus" style="display:none;font-size:9.5px;color:var(--blue)">
+                <span class="spinner"></span><span>试算中</span>
+              </div>
+              <button class="btn" id="compressClearBtn"><span data-icon="trash" data-icon-size="13"></span>清空</button>
+              <button class="btn" id="compressAddBtn2"><span data-icon="plus" data-icon-size="13"></span>添加</button>
+            </div>
+            <div class="divider"></div>
+            <div id="compressListWrap" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+            <div class="foot-note">
+              <span data-icon="info" data-icon-size="11"></span>
+              <span id="compressFootText">尚未导入图片</span>
+              <span class="right" id="compressFootPath"></span>
+            </div>
+          </section>
+
+          <!-- 设置面板 -->
+          <aside class="settings">
+            <div class="settings-head">
+              <span data-icon="sliders" data-icon-size="13"></span>
+              <span class="ttl">压缩设置</span>
+              <button class="settings-reset" id="settingsReset">重置</button>
+            </div>
+            <div class="divider"></div>
+            <div class="settings-scroll">
+              <!-- 强度 -->
+              <div class="field">
+                <div class="section-label" style="margin-bottom:0">压缩强度</div>
+                <div class="preset-row" id="presetRow">
+                  <button class="preset" data-preset="light"><span class="p1">轻度</span><span class="p2">画质优先</span></button>
+                  <button class="preset active" data-preset="standard"><span class="p1">标准</span><span class="p2">日常推荐</span></button>
+                  <button class="preset" data-preset="strong"><span class="p1">强力</span><span class="p2">体积优先</span></button>
+                  <button class="preset" data-preset="extreme"><span class="p1">极限</span><span class="p2">极限瘦身</span></button>
+                </div>
+                <div class="num-row">
+                  <span class="lead">画质</span>
+                  <input type="range" id="compressQuality" min="10" max="100" step="1" value="78" />
+                  <span class="trail" id="compressQualityVal">78%</span>
+                </div>
+                <div class="num-row">
+                  <span class="lead auto">最大边长</span>
+                  <div class="spacer"></div>
+                  <button class="mini-select" id="maxEdgeBtn">
+                    <span id="maxEdgeLabel">2560 px</span><span data-icon="chevron-down"></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <!-- 目标体积 -->
+              <div class="field">
+                <div class="field-head">
+                  <span class="section-label" style="margin-bottom:0">目标文件大小</span>
+                  <div class="spacer"></div>
+                  <div class="switch" id="limitSwitch"></div>
+                </div>
+                <div id="limitBody" style="display:none;flex-direction:column;gap:6px">
+                  <div class="num-row">
+                    <input class="mini-input" id="targetKB" type="number" min="8" max="20480" value="300" />
+                    <span>KB / 每张</span>
+                  </div>
+                  <div class="quick-row" id="quickRow">
+                    <button class="quick" data-kb="100">100 KB</button>
+                    <button class="quick" data-kb="300">300 KB</button>
+                    <button class="quick" data-kb="500">500 KB</button>
+                    <button class="quick" data-kb="1024">1 MB</button>
+                  </div>
+                  <div class="hint">自动下调画质与尺寸以贴近目标值</div>
+                </div>
+                <div class="hint" id="limitOffHint">关闭时按压缩强度直接编码</div>
+              </div>
+
+              <div class="divider"></div>
+
+              <!-- 输出格式 -->
+              <div class="field">
+                <div class="section-label" style="margin-bottom:0">输出格式</div>
+                <div class="format-row" id="formatRow">
+                  <button class="fmt active" data-format="keep">保持原格式</button>
+                  <button class="fmt" data-format="jpg">JPG</button>
+                  <button class="fmt" data-format="png">PNG</button>
+                  <button class="fmt" data-format="webp">WebP</button>
+                  <button class="fmt" data-format="gif">GIF</button>
+                </div>
+                <div class="hint" id="formatHint">按源文件类型输出</div>
+              </div>
+
+              <div class="divider"></div>
+
+              <!-- 命名 -->
+              <div class="field">
+                <div class="section-label" style="margin-bottom:0">文件命名</div>
+                <button class="mini-select" id="namingBtn" style="width:100%;justify-content:space-between;height:26px">
+                  <span id="namingLabel">原名 + 后缀</span><span data-icon="chevron-down"></span>
+                </button>
+                <div id="namingFields" style="display:flex;flex-direction:column;gap:6px"></div>
+                <div class="hint" id="namingSample">示例：photo_compressed.jpg</div>
+              </div>
+
+              <div class="divider"></div>
+
+              <!-- 保存路径 -->
+              <div class="field">
+                <div class="section-label" style="margin-bottom:0">导出保存路径</div>
+                <div class="path-box" id="pathBox">
+                  <span data-icon="folder" data-icon-size="11"></span>
+                  <span class="path-text" id="pathText">未选择（导出时询问）</span>
+                  <button class="path-link" id="pickPathBtn">更改</button>
+                  <span style="color:var(--ink-3);font-size:9px">·</span>
+                  <button class="path-link muted" id="defaultPathBtn">默认下载</button>
+                </div>
+                <div class="hint" id="pathFull" style="display:none"></div>
+              </div>
+            </div>
+
+            <div class="settings-foot">
+              <div class="est-line">
+                <span>预计输出</span>
+                <span class="v" id="settingsEstimate">—</span>
+                <span class="save" id="settingsSaving">—</span>
+              </div>
+              <button class="btn-accent full" id="settingsExportBtn">
+                <span data-icon="download" data-icon-size="13"></span><span>导出全部图片</span>
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 拖拽提示 -->
+  <div class="drop-overlay" id="dropOverlay">
+    <span data-icon="dropdown" data-icon-size="30"></span>
+    <span class="t" id="dropText">松开即可添加图片</span>
+  </div>
+
+
+  <!-- ==================== 幻灯片 ==================== -->
+  <div class="slideshow" id="slideshow">
+    <div class="ss-stage" id="ssStage">
+      <img id="ssImage" class="ss-image" alt="" />
+    </div>
+    <div class="ss-top">
+      <span class="ss-title" id="ssTitle"></span>
+      <div class="spacer"></div>
+      <span class="ss-counter" id="ssCounter">1 / 1</span>
+      <button class="ss-btn" id="ssClose" title="退出 (Esc)"><span data-icon="x-mark" data-icon-size="14"></span></button>
+    </div>
+    <div class="ss-bottom">
+      <button class="ss-btn" id="ssPrev" title="上一张 (←)"><span data-icon="chevron-left" data-icon-size="14"></span></button>
+      <button class="ss-btn primary" id="ssPlay" title="播放/暂停 (空格)"><span data-icon="pause" data-icon-size="14"></span></button>
+      <button class="ss-btn" id="ssNext" title="下一张 (→)"><span data-icon="chevron-right" data-icon-size="14"></span></button>
+      <div class="ss-sep"></div>
+      <button class="ss-btn" id="ssRotate" title="旋转 (R)"><span data-icon="rotate" data-icon-size="14"></span></button>
+      <div class="ss-sep"></div>
+      <span class="ss-label">间隔</span>
+      <div class="segmented ss-interval" id="ssInterval">
+        <button data-sec="2">2s</button>
+        <button data-sec="3" class="active">3s</button>
+        <button data-sec="5">5s</button>
+        <button data-sec="8">8s</button>
+      </div>
+      <div class="ss-sep"></div>
+      <label class="ss-check">
+        <input type="checkbox" id="ssLoop" checked />
+        <span class="cbox"></span>循环
+      </label>
+      <div class="ss-progress"><div class="ss-progress-fill" id="ssProgress"></div></div>
+    </div>
+  </div>
+
+  <!-- 右键菜单 -->
+  <div class="ctx-menu" id="ctxMenu"></div>
+  <div class="tooltip" id="tooltip"></div>
+
+  <script src="icons.js"></script>
+  <script src="image-engine.js"></script>
+  <script src="app.js"></script>
+  <script src="viewer.js"></script>
+  <script src="craft.js"></script>
+  <script src="batch.js"></script>
+</body>
+</html>
