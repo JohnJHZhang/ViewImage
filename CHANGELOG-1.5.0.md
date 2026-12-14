@@ -74,7 +74,7 @@
 
 | 项目 | 做法 |
 | --- | --- |
-| 数据源 | GitHub Releases API（`repos/JohnJHZhang/ViewImage/releases/latest`，1.5.3 起仓库更名为 `Yuetu`，旧地址经 301 重定向仍可用） |
+| 数据源 | GitHub Releases API（`repos/JohnJHZhang/ViewImage/releases/latest`；仓库后更名为 `Yuetu`，旧地址经 301 重定向仍可用） |
 | 版本比较 | 语义化版本逐段比较（major.minor.patch），正确处理 `1.10.0 > 1.9.9` |
 | 缓存策略 | 结果落盘，6 小时内不重复请求 |
 | 超时控制 | 6 秒，超时即放弃，不拖慢启动 |
