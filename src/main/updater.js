@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 
 const OWNER = 'JohnJHZhang';
-const REPO = 'ViewImage';
+const REPO = 'Yuetu';
 const API = `https://api.github.com/repos/${OWNER}/${REPO}/releases/latest`;
 const RELEASES_PAGE = `https://github.com/${OWNER}/${REPO}/releases/latest`;
 

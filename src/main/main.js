@@ -266,7 +266,7 @@ ipcMain.handle('app:info', async () => ({
   version: require('../../package.json').version,
   name: app.getName(),
   productName: '阅图 · Yuetu',
-  repo: 'JohnJHZhang/ViewImage',
+  repo: 'JohnJHZhang/Yuetu',
   platform: process.platform,
   arch: process.arch,
   downloads: app.getPath('downloads'),
@@ -290,9 +290,9 @@ ipcMain.handle('app:checkUpdate', async (_e, { force = false } = {}) => {
 });
 
 ipcMain.handle('app:openRelease', async (_e, url) => {
-  const target = String(url || '').startsWith('https://github.com/JohnJHZhang/ViewImage')
+  const target = String(url || '').startsWith('https://github.com/JohnJHZhang/Yuetu')
     ? url
-    : 'https://github.com/JohnJHZhang/ViewImage/releases/latest';
+    : 'https://github.com/JohnJHZhang/Yuetu/releases/latest';
   await shell.openExternal(target);
   return true;
 });

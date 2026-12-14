@@ -276,7 +276,7 @@ Windows 下 `Ctrl` 对应 macOS 的 `⌘`。
 ## 六、从源码构建
 
 ```bash
-cd ViewImage-Cross
+cd Yuetu-Cross
 npm install
 
 npm start              # 本地运行
