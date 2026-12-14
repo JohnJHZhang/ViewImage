@@ -11,13 +11,14 @@ const LETTER = { w: 612, h: 792 };
  * 所有几何单位均为 PDF pt，原点在左下角。
  */
 async function buildPDF(pages, title) {
-  const doc = await PDFDocument.create();
+  // updateMetadata:false —— 否则 pdf-lib 会用自身默认值覆写下面设置的 Producer/Creator
+  const doc = await PDFDocument.create({ updateMetadata: false });
 
-  doc.setTitle(title || 'PicPDF');
+  doc.setTitle(title || '阅图 Yuetu');
   doc.setAuthor('©️JohnJHZhang');
-  doc.setCreator('阅图 View Image 1.4.0');
+  doc.setCreator(`阅图 Yuetu ${require('../../package.json').version}`);
   doc.setSubject('图片合并 PDF');
-  doc.setProducer('PicPDF (pdf-lib)');
+  doc.setProducer('阅图 Yuetu (pdf-lib)');
   doc.setCreationDate(new Date());
 
   for (const page of pages) {

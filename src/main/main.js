@@ -6,6 +6,8 @@ const fs = require('fs');
 const fsp = require('fs/promises');
 const { buildPDF } = require('./pdf');
 const { decodeFallback } = require('./decoders');
+const { checkUpdate } = require('./updater');
+const { maintainCache } = require('./cache-guard');
 
 const IS_MAC = process.platform === 'darwin';
 const IS_WIN = process.platform === 'win32';
@@ -104,13 +106,18 @@ function buildMenu() {
       label: '帮助',
       submenu: [
         {
-          label: '关于 阅图 · View Image',
+          label: '检查更新…',
+          click: () => mainWindow?.webContents.send('menu:check-update')
+        },
+        { type: 'separator' },
+        {
+          label: '关于 阅图 · Yuetu',
           click: () => {
             dialog.showMessageBox(mainWindow, {
               type: 'info',
-              title: '关于 阅图 · View Image',
-              message: `阅图 · View Image  ${app.getVersion()}`,
-              detail: `图片合并 PDF 与图片压缩工具\n\n作者：©️JohnJHZhang\n运行平台：${process.platform} ${process.arch}\n\n所有处理均在本地完成，不会上传任何图片。`,
+              title: '关于 阅图 · Yuetu',
+              message: `阅图 · Yuetu  ${app.getVersion()}`,
+              detail: `图片浏览、制作、合并 PDF 与批量处理\n\n作者：©️JohnJHZhang\n运行平台：${process.platform} ${process.arch}\n\n所有处理均在本地完成，不会上传任何图片。`,
               buttons: ['好']
             });
           }
@@ -258,6 +265,8 @@ ipcMain.handle('app:info', async () => ({
   // app.getVersion() 在未打包运行时会返回 Electron 版本，这里以 package.json 为准
   version: require('../../package.json').version,
   name: app.getName(),
+  productName: '阅图 · Yuetu',
+  repo: 'JohnJHZhang/ViewImage',
   platform: process.platform,
   arch: process.arch,
   downloads: app.getPath('downloads'),
@@ -265,6 +274,28 @@ ipcMain.handle('app:info', async () => ({
   pictures: (() => { try { return app.getPath('pictures'); } catch { return app.getPath('home'); } })(),
   pathSeparator: path.sep
 }));
+
+// ---------------------------------------------------------------- IPC：更新检测
+
+ipcMain.handle('app:checkUpdate', async (_e, { force = false } = {}) => {
+  try {
+    return await checkUpdate({
+      currentVersion: require('../../package.json').version,
+      userDataDir: app.getPath('userData'),
+      force
+    });
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle('app:openRelease', async (_e, url) => {
+  const target = String(url || '').startsWith('https://github.com/JohnJHZhang/ViewImage')
+    ? url
+    : 'https://github.com/JohnJHZhang/ViewImage/releases/latest';
+  await shell.openExternal(target);
+  return true;
+});
 
 // ---------------------------------------------------------------- IPC：PDF 生成
 
@@ -288,6 +319,17 @@ ipcMain.handle('pdf:build', async (_e, payload) => {
 
 function startApp() {
 app.whenReady().then(() => {
+  // 升级 / 覆盖安装后清掉旧的可再生缓存，避免沿用上一次版本的 Chromium 缓存
+  try {
+    const version = require('../../package.json').version;
+    const res = maintainCache(app.getPath('userData'), version, 1);
+    if (res.removed && res.removed.length) {
+      console.log('[cache] 已清理升级缓存:', res.removed.join(', '), `(from ${res.prevVersion || 'unknown'})`);
+    }
+  } catch (err) {
+    console.log('[cache] 清理跳过:', err.message);
+  }
+
   buildMenu();
   createWindow();
 

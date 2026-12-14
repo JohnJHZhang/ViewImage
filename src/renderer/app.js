@@ -1,7 +1,7 @@
 'use strict';
 
 /* ============================================================
-   PicPDF 渲染进程主逻辑
+   ViewImage 渲染进程主逻辑
    ============================================================ */
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -1487,22 +1487,12 @@ function bindAppMenu() {
         break;
       case 'menu:clear':
         if (state.page === 'viewer') {
-    const v = state.viewer;
-    const item = v.items[v.index] || null;
-    host.innerHTML = `
-      ${row('图片', `${v.items.length} 张`)}
-      ${row('当前', v.items.length ? `${v.index + 1} / ${v.items.length}` : '—')}
-      ${row('尺寸', item ? `${item.width} × ${item.height}` : '—')}
-      ${row('体积', item ? fmtBytes(item.size) : '—')}
-    `;
-    return;
-  }
-
-  if (state.page === 'merge') {
+          if (window.Viewer) window.Viewer.clear();
+        } else if (state.page === 'merge') {
           state.merge.items = [];
           renderMerge();
           schedulePreview();
-        } else {
+        } else if (state.page === 'compress') {
           state.compress.items = [];
           renderCompress();
           renderSettings();
@@ -1522,6 +1512,9 @@ function bindAppMenu() {
         break;
       case 'menu:page-compress':
         switchPage('compress');
+        break;
+      case 'menu:check-update':
+        runUpdateCheck(true);
         break;
       default:
         break;
@@ -1580,6 +1573,75 @@ function bindKeyboard() {
   });
 }
 
+/* ---------------------------------------------------------- 版本更新 */
+
+/** 把 "1.5.0" 归一成可比较的数组 */
+function verParts(v) {
+  const m = String(v || '').replace(/^v/i, '').match(/^(\d+)\.?(\d+)?\.?(\d+)?/);
+  return m ? [Number(m[1]), Number(m[2] || 0), Number(m[3] || 0)] : [0, 0, 0];
+}
+
+/** 渲染更新结果到侧栏 */
+function renderUpdate(info) {
+  const pill = $('#updatePill');
+  const label = $('#versionLabel');
+  if (!pill || !label) return;
+
+  label.classList.remove('checking');
+  label.textContent = `Version ${info.current || state.appInfo?.version || ''}`;
+
+  if (info.hasUpdate) {
+    pill.style.display = 'block';
+    pill.dataset.state = 'update';
+    pill.textContent = `发现新版本 ${info.latest} · 前往下载`;
+    pill.title = info.publishedAt
+      ? `发布于 ${new Date(info.publishedAt).toLocaleString('zh-CN')}`
+      : '';
+    pill.onclick = () => window.api.openRelease(info.url);
+    return;
+  }
+
+  if (info.error) {
+    pill.style.display = 'block';
+    pill.dataset.state = 'error';
+    pill.textContent = '更新检查失败 · 点击重试';
+    pill.title = info.error;
+    pill.onclick = () => runUpdateCheck(true);
+    return;
+  }
+
+  pill.style.display = 'none';
+}
+
+/** 执行一次更新检查 */
+async function runUpdateCheck(force = false) {
+  const label = $('#versionLabel');
+  const pill = $('#updatePill');
+  if (!window.api.checkUpdate) return;
+
+  if (force) {
+    label.classList.add('checking');
+    label.textContent = '正在检查更新…';
+    if (pill) pill.style.display = 'none';
+  }
+
+  try {
+    const res = await window.api.checkUpdate({ force });
+    state.update = res;
+    renderUpdate(res);
+  } catch (err) {
+    label.classList.remove('checking');
+    label.textContent = `Version ${state.appInfo?.version || ''}`;
+    if (pill) {
+      pill.style.display = 'block';
+      pill.dataset.state = 'error';
+      pill.textContent = '更新检查失败 · 点击重试';
+      pill.title = err.message;
+      pill.onclick = () => runUpdateCheck(true);
+    }
+  }
+}
+
 /* ---------------------------------------------------------- 启动 */
 
 async function boot() {
@@ -1589,6 +1651,7 @@ async function boot() {
 
   document.body.classList.add(`platform-${info.platform}`);
   $('#versionLabel').textContent = `Version ${info.version}`;
+  $('#versionLabel').onclick = () => runUpdateCheck(true);
 
   hydrateIcons();
 
@@ -1633,6 +1696,9 @@ async function boot() {
       if (state.page === 'viewer' && window.Viewer) window.Viewer.onResize();
     }, 220);
   });
+
+  // 启动后台静默检查更新（不阻塞首屏，失败也不打扰）
+  setTimeout(() => runUpdateCheck(false), 1200);
 }
 
 document.addEventListener('DOMContentLoaded', boot);

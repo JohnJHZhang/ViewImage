@@ -1,5 +1,5 @@
 /* ============================================================
-   PicPDF 设计系统 · 蓝白科技风
+   ViewImage 设计系统 · 蓝白科技风
    与 macOS 原生版保持同一套视觉语言
    ============================================================ */
 
@@ -122,13 +122,23 @@ body.platform-win32 .sidebar { padding-top: 16px; -webkit-app-region: no-drag; }
 
 /* ============================================================ 侧边栏 */
 
-/* 品牌区：仅显示文字，不放图标 */
+/* 品牌区：logo + 文字 */
 .brand {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
   margin-bottom: 14px;
   padding-left: 0;
+}
+
+.brand-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  -webkit-user-drag: none;
+  box-shadow: 0 1px 3px rgba(28, 43, 92, 0.14);
 }
 
 .brand-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
@@ -298,7 +308,49 @@ body.platform-win32 .sidebar { padding-top: 16px; -webkit-app-region: no-drag; }
 
 .author-name { font-size: 11.5px; font-weight: 600; }
 
-.version { font-size: 10px; font-weight: 500; color: var(--ink-3); padding-left: 27px; margin-top: 3px; }
+.version {
+  display: block;
+  width: 100%;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--ink-3);
+  padding: 0 0 0 27px;
+  margin-top: 3px;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  line-height: 1.6;
+}
+.version:hover { color: var(--blue); }
+.version.checking { opacity: .6; cursor: progress; }
+
+/* 有新版本时的提示胶囊 */
+.update-pill {
+  display: none;
+  width: 100%;
+  margin-top: 7px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(43, 92, 255, .22);
+  background: var(--blue-tint);
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 600;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  line-height: 1.4;
+  transition: background .15s ease, border-color .15s ease;
+}
+.update-pill:hover { background: rgba(43, 92, 255, .16); border-color: rgba(43, 92, 255, .34); }
+.update-pill[data-state="error"] {
+  background: rgba(240, 68, 56, .08);
+  border-color: rgba(240, 68, 56, .22);
+  color: #c02b20;
+  cursor: pointer;
+}
 
 /* ============================================================ 通用组件 */
 

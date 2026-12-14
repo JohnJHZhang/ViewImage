@@ -25,3 +25,11 @@ npm-debug.log*
 .env.*.local
 
 # 说明：build/ 目录存放图标资源（README 引用），予以保留
+
+# 编译缓存（ag-psd 会在安装依赖时生成，体积很大且无版本意义）
+node_modules/**/.v8-cache/
+**/.v8-cache/
+
+# 本地验证产物
+*.blockmap
+builder-debug.yml

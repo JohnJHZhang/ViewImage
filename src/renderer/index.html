@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
-  <title>阅图 · View Image</title>
+  <title>阅图 · Yuetu</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -12,9 +12,10 @@
     <!-- ==================== 侧边栏 ==================== -->
     <aside class="sidebar">
       <div class="brand">
+        <img class="brand-logo" src="logo.png" alt="阅图" draggable="false" />
         <div class="brand-text">
           <div class="brand-name">阅图</div>
-          <div class="brand-sub">View Image</div>
+          <div class="brand-sub">Yuetu</div>
         </div>
       </div>
 
@@ -78,7 +79,8 @@
           <span class="author-avatar" data-icon="user" data-icon-size="11"></span>
           <span class="author-name">©️JohnJHZhang</span>
         </div>
-        <div class="version" id="versionLabel">Version 1.4.0</div>
+        <button class="version" id="versionLabel" type="button" title="检查更新">Version 1.5.0</button>
+        <button class="update-pill" id="updatePill" type="button" style="display:none"></button>
       </footer>
     </aside>
 

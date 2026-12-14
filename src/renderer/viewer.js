@@ -568,7 +568,6 @@ function renderViewerSide() {
     <div class="summary-row"><span>体积</span><span class="val">${item ? fmtBytes(item.size) : '—'}</span></div>
   `;
 }
-
 /* ---------------------------------------------------------- 添加 / 清空 */
 
 async function addViewerPaths(paths) {
@@ -1064,6 +1063,7 @@ window.Viewer = {
   renderSide: renderViewerSide,
   onResize: viewerOnResize,
   select: viewerSelect,
+  clear: clearViewer,
   openSlideshow,
   closeSlideshow
 };

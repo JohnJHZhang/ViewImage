@@ -26,6 +26,8 @@ contextBridge.exposeInMainWorld('api', {
   reveal: (filePath) => ipcRenderer.invoke('shell:reveal', filePath),
   openPath: (target) => ipcRenderer.invoke('shell:openPath', target),
   appInfo: () => ipcRenderer.invoke('app:info'),
+  checkUpdate: (opts) => ipcRenderer.invoke('app:checkUpdate', opts || {}),
+  openRelease: (url) => ipcRenderer.invoke('app:openRelease', url),
   decodeFallback: (filePath) => ipcRenderer.invoke('img:decodeFallback', filePath),
   imageSize: (filePath) => ipcRenderer.invoke('img:size', filePath),
 
@@ -46,7 +48,8 @@ contextBridge.exposeInMainWorld('api', {
     const channels = [
       'menu:add-viewer', 'menu:add-merge', 'menu:add-compress',
       'menu:export-pdf', 'menu:export-compress', 'menu:clear',
-      'menu:page-viewer', 'menu:page-craft', 'menu:page-merge', 'menu:page-compress', 'menu:page-batch'
+      'menu:page-viewer', 'menu:page-craft', 'menu:page-merge', 'menu:page-compress', 'menu:page-batch',
+      'menu:check-update'
     ];
     channels.forEach((channel) => {
       ipcRenderer.on(channel, (_e, ...args) => handler(channel, ...args));
