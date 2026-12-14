@@ -3,6 +3,8 @@
 /**
  * 自动化验收脚本
  *   node tools/verify.js --page merge --out /tmp/ui.png --seed /tmp/samples
+ *   --page 可选 viewer | craft | merge | compress | batch
+ *   追加 --slideshow 可在浏览页进入全屏幻灯片后再截图
  *   node tools/verify.js --export-pdf /tmp/out.pdf --seed /tmp/samples
  *   node tools/verify.js --export-compress /tmp/outdir --seed /tmp/samples --target-kb 200 --format jpg
  */
@@ -51,11 +53,25 @@ app.whenReady().then(async () => {
     await win.webContents.executeJavaScript(`
       (async () => {
         const paths = ${JSON.stringify(files)};
-        if (${JSON.stringify(page)} === 'compress') {
+        const page = ${JSON.stringify(page)};
+        if (page === 'compress') {
           switchPage('compress');
           await addCompressPaths(paths);
           await new Promise(r => setTimeout(r, 3000));
+        } else if (page === 'viewer') {
+          switchPage('viewer');
+          await addViewerPaths(paths);
+          await new Promise(r => setTimeout(r, 2500));
+        } else if (page === 'craft') {
+          switchPage('craft');
+          await addCraftPaths(paths);
+          await new Promise(r => setTimeout(r, 2500));
+        } else if (page === 'batch') {
+          switchPage('batch');
+          await addBatchPaths(paths);
+          await new Promise(r => setTimeout(r, 2500));
         } else {
+          switchPage('merge');
           await addMergePaths(paths);
           await new Promise(r => setTimeout(r, 2500));
         }
@@ -66,6 +82,20 @@ app.whenReady().then(async () => {
 
   // 等待界面稳定
   await new Promise((r) => setTimeout(r, 1200));
+
+  // 可选：进入全屏幻灯片后截图
+  if (has('slideshow')) {
+    await win.webContents.executeJavaScript(`
+      (async () => {
+        if (typeof openSlideshow === 'function') openSlideshow(0);
+        await new Promise(r => setTimeout(r, 1600));
+        const layer = document.querySelector('#slideshow');
+        if (layer) layer.classList.add('ui-visible');   // 固定显示控件，避免自动淡出
+        await new Promise(r => setTimeout(r, 500));
+        return 'slideshow';
+      })()
+    `);
+  }
 
   if (has('export-pdf')) {
     const target = arg('export-pdf');

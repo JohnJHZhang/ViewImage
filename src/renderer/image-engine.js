@@ -510,8 +510,10 @@ async function compress(item, options) {
     };
   }
 
-  // 同格式、无需缩放、未超目标：有损格式可安全透传（避免无谓的二次压缩）
-  if (keepFormat && sameFormat && sizeOK && withinTarget && lossy) {
+  // 同格式、无需缩放、未超目标：画质接近无损时才透传，避免无谓的二次压缩
+  // 注意：不能无条件透传，否则画质滑块对同格式文件完全失效
+  const nearLossless = !lossy || options.quality >= 0.95;
+  if (keepFormat && sameFormat && sizeOK && withinTarget && nearLossless) {
     const raw = await window.api.readFile(item.path);
     return {
       bytes: raw,
@@ -597,6 +599,21 @@ async function compress(item, options) {
       };
     }
 
+    // 有损重编码后反而变大：源文件已高度压缩，同格式时沿用原文件，不输出更大的文件
+    if (lossy && blob.size >= item.size && sameFormat) {
+      const raw = await window.api.readFile(item.path);
+      return {
+        bytes: raw,
+        size: item.size,
+        width: item.width,
+        height: item.height,
+        format,
+        quality: 1,
+        note: '已是最优',
+        passedThrough: true
+      };
+    }
+
     return {
       bytes: await blob.arrayBuffer(),
       size: blob.size,
@@ -604,7 +621,7 @@ async function compress(item, options) {
       height: canvas.height,
       format,
       quality: lossy ? options.quality : 1,
-      note: '',
+      note: lossy && blob.size >= item.size ? `${item.ext.toUpperCase()} → ${format.toUpperCase()}` : '',
       passedThrough: false
     };
   } finally {

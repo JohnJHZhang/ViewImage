@@ -1,13 +1,13 @@
-# 阅图 · View Image
+# 阅图 · Yuetu
 
-<img src="build/icon.png" width="96" alt="阅图 View Image logo">
+<img src="build/icon.png" width="96" alt="阅图 Yuetu logo">
 
 > 看图、出 PDF、压体积——一个应用把图片的三件事做完。
 > 同一套代码，同时运行在 **macOS** 与 **Windows**。
 
 - **作者**：©️JohnJHZhang
-- **版本**：1.4.0
-- **支持平台**：macOS 11+（Apple 芯片 / Intel）· Windows 10/11（x64 / arm64）
+- **版本**：1.5.1
+- **支持平台**：macOS 11+（Apple 芯片 / Intel）· Windows 10/11（x64）
 
 ---
 
@@ -19,7 +19,11 @@
 
 **1.3.0**：更名为「阅图 · View Image」，新增图片浏览模块与合并队列批量选择；
 
-**1.4.0**：是一次大版本扩展：修复全站图标显示异常；重构图像引擎（百兆大图秒开 + 清晰度增强）；浏览页加入排序、网格/列表模式、编辑与详情面板；新增图片制作模块（拼接/合成/GIF/拼版）与批量处理模块（格式互转/重命名/证件照）；支持 RAW、PSD、AVIF 等专业格式。
+**1.4.0**：是一次大版本扩展：修复全站图标显示异常；重构图像引擎（百兆大图秒开 + 清晰度增强）；浏览页加入排序、网格/列表模式、编辑与详情面板；新增图片制作模块（拼接/合成/GIF/拼版）与批量处理模块（格式互转/重命名/证件照）；支持 RAW、PSD、AVIF 等专业格式；
+
+**1.5.0**：正式更名为「阅图 · Yuetu」并启用新图标；新增版本更新检测（侧栏版本号下方提示）；修复覆盖安装后沿用旧缓存的问题；安装包剔除历史编译缓存与开发文件，`app.asar` 体积缩减 38%。详见 [CHANGELOG-1.5.0.md](CHANGELOG-1.5.0.md)。
+
+**1.5.1**：修复压缩页「保持原格式」下画质与压缩强度参数失效、试算与导出结果不一致的问题。详见 [CHANGELOG-1.5.1.md](CHANGELOG-1.5.1.md)。
 
 功能与原生版一致，并做了几处针对性增强：
 
@@ -189,7 +193,7 @@
 1. **按钮导入**：点击「添加图片」；
 2. **拖拽导入**：从资源管理器 / 访达拖入单个、多个文件，或整个文件夹；
 3. **文件夹导入**：选择目录后自动扫描所有支持的图片；
-4. **打开方式**：用 PicPDF 打开图片文件。
+4. **打开方式**：用「阅图」打开图片文件。
 
 自动过滤重复项。
 
@@ -247,30 +251,30 @@ Windows 下 `Ctrl` 对应 macOS 的 `⌘`。
 ### macOS
 
 **方式一：dmg**
-下载 `ViewImage-1.4.0-mac-arm64.dmg`，双击挂载后把「阅图」拖进 Applications。
+下载 `Yuetu-1.5.1-mac-arm64.dmg`（Apple 芯片）或 `Yuetu-1.5.1-mac-x64.dmg`（Intel），双击挂载后把「阅图」拖进 Applications。
 
 **方式二：zip**
-解压 `ViewImage-1.4.0-mac-arm64.zip`，将 `阅图.app` 拖入 Applications。
+解压同名 `.zip`，将 `阅图.app` 拖入 Applications。
 
 > 应用为 ad-hoc 签名。首次打开若被系统拦截，右键点击应用选「打开」即可。
 
 ### Windows
 
 **方式一：安装包（推荐）**
-运行 `ViewImage-1.4.0-win-x64.exe`，按向导安装（可选安装目录，会创建桌面与开始菜单快捷方式）。
+运行 `Yuetu-1.5.1-win-x64.exe`，按向导安装（可选安装目录，会创建桌面与开始菜单快捷方式）。
 
 **方式二：免安装**
-解压 `ViewImage-1.4.0-win-x64.zip`，直接双击 `阅图.exe` 运行。
+解压 `Yuetu-1.5.1-win-x64.zip`，直接双击 `阅图.exe` 运行。
 
-> Windows arm64 设备可用 `ViewImage-1.4.0-win-arm64.zip`。
 > 未做代码签名，首次运行 Windows SmartScreen 可能提示，点「更多信息 → 仍要运行」即可。
+> 从 1.4.0 升级可直接覆盖安装，无需先卸载——首次启动会自动清理上一版遗留的缓存。
 
 ---
 
 ## 六、从源码构建
 
 ```bash
-cd PicPDF-Cross   # 工程目录名保持不变，避免破坏既有路径
+cd ViewImage-Cross
 npm install
 
 npm start              # 本地运行
@@ -307,12 +311,13 @@ node_modules/.bin/electron tools/verify.js --page compress --seed <目录> \
 | 运行时 | Electron 33（Chromium 130） |
 | 技术栈 | Electron · 原生 JS/HTML/CSS · Canvas / OffscreenCanvas · pdf-lib |
 | 第三方依赖 | pdf-lib（PDF）、libheif-js（HEIC）、utif2（TIFF/RAW 容器）、ag-psd（PSD）、gifenc（GIF 编码）、image-size（快速读尺寸） |
-| 网络请求 | 无（全部本地处理，图片不会离开你的电脑） |
+| 网络请求 | 仅一处：启动后向 GitHub Releases API 查询是否有新版本，可用「帮助 → 检查更新」手动触发；图片与文件始终本地处理，不会上传 |
 | 数据收集 | 无 |
+| 更新检测 | 结果缓存 6 小时；失败静默降级为「点击重试」，不弹窗、不阻塞 |
 
 **为什么不用原生模块？**
 图像处理全部交给 Chromium 的 canvas 完成，PDF 用纯 JS 的 pdf-lib 生成。这样两个平台共用同一份编译产物逻辑，不需要为 Windows 与 macOS 各维护一套原生扩展，也避免了原生模块的 ABI 兼容问题。
 
 ---
 
-<sub>©️JohnJHZhang · 阅图 View Image 1.4.0</sub>
+<sub>©️JohnJHZhang · 阅图 Yuetu 1.5.1</sub>
