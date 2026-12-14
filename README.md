@@ -6,7 +6,7 @@
 > 同一套代码，同时运行在 **macOS** 与 **Windows**。
 
 - **作者**：©️JohnJHZhang
-- **版本**：1.5.1
+- **版本**：1.5.2
 - **支持平台**：macOS 11+（Apple 芯片 / Intel）· Windows 10/11（x64）
 
 ---
@@ -24,6 +24,8 @@
 **1.5.0**：正式更名为「阅图 · Yuetu」并启用新图标；新增版本更新检测（侧栏版本号下方提示）；修复覆盖安装后沿用旧缓存的问题；安装包剔除历史编译缓存与开发文件，`app.asar` 体积缩减 38%。详见 [CHANGELOG-1.5.0.md](CHANGELOG-1.5.0.md)。
 
 **1.5.1**：修复压缩页「保持原格式」下画质与压缩强度参数失效、试算与导出结果不一致的问题。详见 [CHANGELOG-1.5.1.md](CHANGELOG-1.5.1.md)。
+
+**1.5.2**：修复应用图标仍为旧版的问题（`build/` 下图标资源曾被回滚为 1.4.0 的旧 PicPDF 图标），并新增品牌资源一致性校验。详见 [CHANGELOG-1.5.2.md](CHANGELOG-1.5.2.md)。
 
 功能与原生版一致，并做了几处针对性增强：
 
@@ -251,7 +253,7 @@ Windows 下 `Ctrl` 对应 macOS 的 `⌘`。
 ### macOS
 
 **方式一：dmg**
-下载 `Yuetu-1.5.1-mac-arm64.dmg`（Apple 芯片）或 `Yuetu-1.5.1-mac-x64.dmg`（Intel），双击挂载后把「阅图」拖进 Applications。
+下载 `Yuetu-1.5.2-mac-arm64.dmg`（Apple 芯片）或 `Yuetu-1.5.2-mac-x64.dmg`（Intel），双击挂载后把「阅图」拖进 Applications。
 
 **方式二：zip**
 解压同名 `.zip`，将 `阅图.app` 拖入 Applications。
@@ -261,10 +263,10 @@ Windows 下 `Ctrl` 对应 macOS 的 `⌘`。
 ### Windows
 
 **方式一：安装包（推荐）**
-运行 `Yuetu-1.5.1-win-x64.exe`，按向导安装（可选安装目录，会创建桌面与开始菜单快捷方式）。
+运行 `Yuetu-1.5.2-win-x64.exe`，按向导安装（可选安装目录，会创建桌面与开始菜单快捷方式）。
 
 **方式二：免安装**
-解压 `Yuetu-1.5.1-win-x64.zip`，直接双击 `阅图.exe` 运行。
+解压 `Yuetu-1.5.2-win-x64.zip`，直接双击 `阅图.exe` 运行。
 
 > 未做代码签名，首次运行 Windows SmartScreen 可能提示，点「更多信息 → 仍要运行」即可。
 > 从 1.4.0 升级可直接覆盖安装，无需先卸载——首次启动会自动清理上一版遗留的缓存。
@@ -320,4 +322,4 @@ node_modules/.bin/electron tools/verify.js --page compress --seed <目录> \
 
 ---
 
-<sub>©️JohnJHZhang · 阅图 Yuetu 1.5.1</sub>
+<sub>©️JohnJHZhang · 阅图 Yuetu 1.5.2</sub>
